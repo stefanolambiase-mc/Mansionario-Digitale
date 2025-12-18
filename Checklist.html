@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Checklist Giornaliera</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; max-width: 500px; margin: auto; }
+    h1 { text-align: center; }
+    label { display: block; margin: 10px 0; font-size: 1.1em; }
+    input[type="checkbox"] { margin-right: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Checklist Giornaliera</h1>
+  <form id="checklist">
+    <label><input type="checkbox" name="task"> Lavorazione daily</label>
+    <label><input type="checkbox" name="task"> Monitoraggio clt 24h</label>
+    <label><input type="checkbox" name="task"> Gemba stock</label>
+    <label><input type="checkbox" name="task"> Gemba preparazione</label>
+    <label><input type="checkbox" name="task"> Gemba servizio</label>
+    <label><input type="checkbox" name="task"> Gemba scarichi</label>
+<label><input type="checkbox" name="task"> Controllo revisioni</label>
+    <label><input type="checkbox" name="task"> Stampa tabulati</label>
+    <label><input type="checkbox" name="task"> Bolla smaltimento</label>
+    <label><input type="checkbox" name="task"> Inventario</label>
+  </form>
+
+  <script>
+    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+    const key = 'checklist_flags';
+    const today = new Date().toISOString().split('T')[0];
+
+    // Carica i dati salvati (solo se sono di oggi)
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved && saved.date === today) {
+      checkboxes.forEach((cb, i) => cb.checked = saved.flags[i]);
+    }
+
+    // Salva ogni modifica
+    checkboxes.forEach(cb => {
+      cb.addEventListener('change', () => {
+        const flags = Array.from(checkboxes).map(cb => cb.checked);
+        localStorage.setItem(key, JSON.stringify({ date: today, flags }));
+      });
+    });
+
+    // Reset automatico a mezzanotte (rimuove salvataggio)
+    const now = new Date();
+    const msToMidnight = new Date().setHours(24,0,0,0) - now;
+    setTimeout(() => localStorage.removeItem(key), msToMidnight);
+  </script>
+</body>
+</html>
+
